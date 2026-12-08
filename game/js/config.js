@@ -115,6 +115,8 @@
     'Tip: half-time subs replace your most tired player automatically.',
     'Tip: the far-post corner routine is your best friend against tall keepers.',
     'Tip: practice drills reset with R — chase a perfect 10 in shooting.',
+    'Tip: derby matches start the crowd one notch louder — ride the noise.',
+    'Tip: the keeper rushes out when danger is close — chip him with a high shot.',
   ];
 
   // Player first/last name pools for generated squads (all original).
@@ -164,6 +166,8 @@
     { a: 'hawks',    b: 'falcons',  name: 'Desert Wings Derby' },
     { a: 'orcas',    b: 'sharks',   name: 'Deep Sea Derby' },
     { a: 'lynx',     b: 'wolves',   name: 'Hunter Derby' },
+    { a: 'comets',   b: 'phoenix',  name: 'Fireworks Derby' },
+    { a: 'eagles',   b: 'hawks',    name: 'Raptor Derby' },
   ];
 
   SCS.rivalryName = function (homeId, awayId) {
