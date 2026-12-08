@@ -32,9 +32,52 @@
     this.possessionHome = 0;
     this.stats = { shots: 0, passes: 0, tackles: 0, saves: 0, corners: 0, fouls: 0 };
     this.events = [];
+    this.timeline = [];             // match events feed for the full-time screen
+    this.mentality = SCS.MENTALITIES[1]; // balanced by default
+    this.subsUsed = 0;
+    this.maxSubs = 3;
     this.onEvent = opts.onEvent || function () {};
     this.kickoff(true);
   }
+
+  // Record a timeline event: match minute (a 150-second half stands for
+  // 45 minutes), icon, text.
+  Match.prototype.logEvent = function (icon, text) {
+    var minute = Math.floor(this.clock / SCS.CONFIG.halfLengthSeconds * 45) + (this.half === 2 ? 45 : 0);
+    this.timeline.push({ minute: minute, icon: icon, text: text });
+  };
+
+  // Half-time substitution: the most tired outfield player leaves, the
+  // freshest bench player of the same role comes on (max 3 per match).
+  Match.prototype.substitute = function (team) {
+    if (this.subsUsed >= this.maxSubs || !team.bench || team.bench.length === 0) return null;
+    var tired = null;
+    team.players.forEach(function (p) {
+      if (p.isKeeper) return;
+      if (!tired || p.stamina < tired.stamina) tired = p;
+    });
+    if (!tired || tired.stamina > 45) return null;
+    var bench = team.bench.filter(function (b) { return b.role === tired.role; });
+    var sub = bench[0] || team.bench[0];
+    team.bench.splice(team.bench.indexOf(sub), 1);
+    var idx = team.players.indexOf(tired);
+    sub.x = tired.x; sub.y = tired.y; sub.homeX = tired.homeX; sub.homeY = tired.homeY;
+    sub.facing = tired.facing; sub.teamId = team.id;
+    sub.stamina = 100;
+    team.players[idx] = sub;
+    if (this.controlled === tired) this.setControlled(sub);
+    this.subsUsed++;
+    this.logEvent('🔄', sub.shortName + ' on for ' + tired.shortName + ' (' + team.short + ')');
+    SCS.audio.whistleDouble();
+    return sub;
+  };
+
+  // Auto-subs at half time: each side replaces its most tired player.
+  Match.prototype.halftimeSubs = function () {
+    var a = this.substitute(this.home);
+    var b = this.substitute(this.away);
+    if (a || b) this.say('Half-time changes: fresh legs on for the second half.');
+  };
 
   Match.prototype.kickoff = function (first) {
     SCS.teams.kickoffPositions(this.home, this.home.attackingRight);
@@ -235,6 +278,8 @@
     SCS.audio.goalJingle();
     SCS.audio.whistle(false);
     this.say(U.pick(SCS.COMMENTARY.goal) + ' ' + scoringTeam.name + ' lead ' + this.home.goals + '-' + this.away.goals + '.');
+    var scorerName = this.scorer ? this.scorer.shortName : scoringTeam.name;
+    this.logEvent('⚽', scorerName + ' scores — ' + this.home.short + ' ' + this.home.goals + '-' + this.away.goals + ' ' + this.away.short);
     // Scorers celebrate, conceding keeper is beaten.
     scoringTeam.players.forEach(function (p) { p.celebrateT = 1.4; });
   };
@@ -319,6 +364,8 @@
     this.away.attackingRight = !this.away.attackingRight;
     this.clock = 0;
     this.half = 2;
+    this.logEvent('⏱️', 'Half time — ' + this.home.short + ' ' + this.home.goals + '-' + this.away.goals + ' ' + this.away.short);
+    this.halftimeSubs();
     SCS.audio.whistle(true);
     this.say(U.pick(SCS.COMMENTARY.halftime));
   };

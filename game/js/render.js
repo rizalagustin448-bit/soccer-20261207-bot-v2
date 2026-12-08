@@ -238,6 +238,11 @@
       ctx.strokeStyle = '#ffd94d';
       ctx.lineWidth = 3;
       ctx.beginPath(); ctx.arc(p.x, p.y, r + 6 + Math.sin(this.time * 6) * 2, 0, 6.2832); ctx.stroke();
+      // Stamina arc around the controlled player: green to red as legs tire.
+      var frac = p.stamina / 100;
+      ctx.strokeStyle = frac > 0.5 ? '#37d67a' : (frac > 0.25 ? '#ffd94d' : '#ff5a5a');
+      ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(p.x, p.y, r + 11, -Math.PI / 2, -Math.PI / 2 + frac * 6.2832); ctx.stroke();
       ctx.fillStyle = '#ffd94d';
       ctx.beginPath();
       ctx.moveTo(p.x, p.y - r - 22);

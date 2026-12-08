@@ -45,9 +45,11 @@
     }
 
     if (myTeamHasBall) {
-      // Support run: push upfield into space ahead of the ball.
+      // Support run: push upfield into space ahead of the ball. The push
+      // distance follows the team mentality (keys 1/2/3 switch it live).
       var dir = team.attackingRight ? 1 : -1;
-      var tx = U.clamp(p.homeX + dir * 130, SCS.CONFIG.pitch.x + 30, SCS.CONFIG.pitch.x + SCS.CONFIG.pitch.w - 30);
+      var push = (match.mentality ? match.mentality.push : 130);
+      var tx = U.clamp(p.homeX + dir * push, SCS.CONFIG.pitch.x + 30, SCS.CONFIG.pitch.x + SCS.CONFIG.pitch.w - 30);
       var ty = p.homeY + (ballY - p.homeY) * 0.25;
       return moveToward(p, tx, ty, 0.55);
     }

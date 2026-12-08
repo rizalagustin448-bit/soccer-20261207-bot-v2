@@ -64,12 +64,18 @@
     src.start(t0);
   };
 
-  // Short two-tone referee whistle.
+  // A short blast for a foul, a long one for half/full time.
   AudioEngine.prototype.whistle = function (long) {
     var d = long ? 0.55 : 0.28;
     this.tone(2350, d, 'square', 0.10);
     this.tone(2470, d, 'square', 0.08);
     if (long) { this.tone(2350, 0.5, 'square', 0.10, null, 0.6); this.tone(2470, 0.5, 'square', 0.08, null, 0.6); }
+  };
+
+  // Double blast: substitution / tactical change.
+  AudioEngine.prototype.whistleDouble = function () {
+    this.tone(2350, 0.16, 'square', 0.10);
+    this.tone(2350, 0.16, 'square', 0.10, null, 0.22);
   };
 
   // Boot-on-ball thump; pitch rises with shot power.

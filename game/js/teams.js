@@ -48,6 +48,23 @@
     return bench;
   }
 
+  // Recent form: five fictional last results per team, shown on the
+  // team-select screen so every team feels like it has a history.
+  function teamForm(teamDef) {
+    var seed = 0;
+    for (var i = 0; i < teamDef.id.length; i++) seed += teamDef.id.charCodeAt(i);
+    var results = ['W', 'D', 'L'];
+    var form = [];
+    for (var j = 0; j < 5; j++) {
+      seed = (seed * 9301 + 49297) % 233280;
+      var r = results[Math.floor((seed / 233280) * 3)];
+      // Stronger teams win a little more often.
+      if (teamDef.att >= 87 && r === 'L') r = 'W';
+      form.push(r);
+    }
+    return form.join('');
+  }
+
   // 7v7 formation anchors, as fractions of the pitch (attacking left -> right).
   function formationSpots(size, attackingRight) {
     var spots;
@@ -176,6 +193,7 @@
   SCS.teams = {
     buildTeam: buildTeam,
     makeBench: makeBench,
+    teamForm: teamForm,
     resetPositions: resetPositions,
     kickoffPositions: kickoffPositions,
     nearestOutfield: nearestOutfield,

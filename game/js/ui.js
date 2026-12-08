@@ -100,6 +100,7 @@
     var s = modes.screen;
     if (s === 'menu') return this.screenMenu();
     if (s === 'select') return this.screenSelect();
+    if (s === 'help') return this.screenHelp();
     if (s === 'halftime') return this.screenHalftime();
     if (s === 'fulltime') return this.screenFulltime();
     if (s === 'shootout') return this.screenShootout();
@@ -121,7 +122,8 @@
       '<p class="sub">Six modes. Sixteen original teams. Rain, floodlights, diving keepers, sliding tackles, ' +
       'through balls, corners, free kicks — and a crowd that erupts when the ball crosses the line.</p>' +
       '<div class="menu-grid">' + items + '</div>' +
-      '<p><button class="btn" id="btn-play">▶ &nbsp;CHOOSE TEAMS</button></p>' +
+      '<p><button class="btn" id="btn-play">▶ &nbsp;CHOOSE TEAMS</button> ' +
+      '<button class="btn ghost" id="btn-help">? &nbsp;HOW TO PLAY</button></p>' +
       '<p class="sub">Move <b>WASD / Arrows</b> · Shoot <b>Space</b> · Pass <b>X</b> · Through ball <b>C</b> · ' +
       'Slide tackle <b>S</b> · Sprint <b>Shift</b> · Pause <b>P</b> · Mute <b>M</b></p>'
     );
@@ -129,6 +131,7 @@
     this.el.overlay.querySelectorAll('.menu-item').forEach(function (el) {
       el.addEventListener('click', function () { modes.modeId = el.dataset.mode; SCS.audio.click(); self.renderScreen(); });
     });
+    document.getElementById('btn-help').addEventListener('click', function () { SCS.audio.click(); modes.setScreen('help'); });
     document.getElementById('btn-play').addEventListener('click', function () {
       SCS.audio.click();
       if (modes.modeId === 'shootout') modes.startShootout();
@@ -137,13 +140,36 @@
     });
   };
 
+  UI.prototype.screenHelp = function () {
+    var tips = SCS.TIPS.map(function (t) { return '<p>• ' + t + '</p>'; }).join('');
+    this.showOverlay(
+      '<h1>HOW TO PLAY</h1>' +
+      '<h2>Super Cup Soccer v2 in 60 seconds</h2>' +
+      '<p class="keys">' +
+      '<b>WASD / ←↑↓→</b> move the ringed player<br>' +
+      '<b>Space</b> shoot — aim with your movement direction<br>' +
+      '<b>X</b> pass to the best-placed teammate<br>' +
+      '<b>C</b> through ball into space ahead of a runner<br>' +
+      '<b>S</b> slide tackle — time it, or you fly past the ball<br>' +
+      '<b>Shift</b> sprint — drains stamina (the bar, bottom left)<br>' +
+      '<b>1 / 2 / 3</b> mentality: Defensive / Balanced / Attacking<br>' +
+      '<b>P</b> pause · <b>R</b> restart / reset drill · <b>M</b> mute' +
+      '</p>' +
+      '<h3>Winning tips</h3>' + tips +
+      '<p><button class="btn" id="btn-help-back">← &nbsp;BACK TO MENU</button></p>'
+    );
+    var self = this;
+    document.getElementById('btn-help-back').addEventListener('click', function () { self.game.modes.setScreen('menu'); });
+  };
+
   UI.prototype.screenSelect = function () {
     var modes = this.game.modes;
     var teamChips = function (which) {
       return SCS.TEAM_DEFS.map(function (t) {
         var sel = (which === 'home' ? modes.homeDef : modes.awayDef).id === t.id;
         return '<div class="team-chip' + (sel ? ' sel' : '') + '" data-which="' + which + '" data-team="' + t.id + '">' +
-          '<span class="dot" style="background:' + t.home + '"></span>' + t.name + '</div>';
+          '<span class="dot" style="background:' + t.home + '"></span>' + t.name +
+          ' <span style="font-weight:400;font-size:11px;color:#8fe3a0">ATT ' + t.att + ' · DEF ' + t.def + ' · form ' + SCS.teams.teamForm(t) + '</span></div>';
       }).join('');
     };
     var diffChips = SCS.DIFFICULTIES.map(function (d) {
@@ -194,11 +220,35 @@
     document.getElementById('btn-kickoff').addEventListener('click', function () {
       SCS.audio.click();
       if (modes.modeId === 'cup') modes.startCup();
-      else if (modes.modeId === 'practice') modes.startPractice();
+      else if (modes.modeId === 'practice') modes.showPracticeDrills();
       else if (modes.modeId === 'street') modes.startStreet();
       else modes.startQuick();
     });
     document.getElementById('btn-back').addEventListener('click', function () { modes.setScreen('menu'); });
+  };
+
+  UI.prototype.showPracticeDrills = function () {
+    var modes = this.game.modes;
+    this.showOverlay(
+      '<h1>🎯 PRACTICE GROUND</h1>' +
+      '<h2>Pick a drill — or free play with no clock</h2>' +
+      '<div class="menu-grid">' +
+      '<div class="menu-item" data-drill="shooting"><b>🥅 Shooting Drill</b><span>10 attempts from the edge of the box</span></div>' +
+      '<div class="menu-item" data-drill="corner"><b>↗ Corner Drill</b><span>Whip it to the far post, attack the ball</span></div>' +
+      '<div class="menu-item" data-drill="freekick"><b>🎯 Free-Kick Drill</b><span>Bend it over the wall, top corner</span></div>' +
+      '<div class="menu-item" data-drill="free"><b>⚽ Free Play</b><span>Full match, no clock pressure</span></div>' +
+      '</div>' +
+      '<p><button class="btn ghost" id="btn-drill-back">← Back</button></p>'
+    );
+    var self = this;
+    this.el.overlay.querySelectorAll('[data-drill]').forEach(function (el) {
+      el.addEventListener('click', function () {
+        SCS.audio.click();
+        if (el.dataset.drill === 'free') modes.startPractice();
+        else modes.startPracticeDrill(el.dataset.drill);
+      });
+    });
+    document.getElementById('btn-drill-back').addEventListener('click', function () { modes.setScreen('select'); });
   };
 
   UI.prototype.screenHalftime = function () {
@@ -241,6 +291,7 @@
       this.statsTable(m) +
       '<p>⭐ Man of the Match: <b>' + motm.shortName + '</b> (' + motm.role + ', rating ' + motm.rating.toFixed(1) + ')</p>' +
       '<p class="sub">Top scorer: ' + this.topScorerLine(m) + '</p>' +
+      this.timelineHtml(m) +
       '<h3>Player ratings — ' + m.home.short + '</h3>' + this.ratingsTable(m.home) +
       '<h3>Player ratings — ' + m.away.short + '</h3>' + this.ratingsTable(m.away) +
       '<p><button class="btn" id="btn-rematch">↻ &nbsp;REMATCH</button> ' +
@@ -255,6 +306,14 @@
       self.game.modes.setScreen('menu');
       self.showHud(false);
     });
+  };
+
+  UI.prototype.timelineHtml = function (m) {
+    if (!m.timeline || m.timeline.length === 0) return '<p class="sub">No big moments recorded — a quiet match.</p>';
+    var rows = m.timeline.map(function (ev) {
+      return '<tr><td class="num">' + ev.minute + '’</td><td>' + ev.icon + '</td><td style="text-align:left">' + ev.text + '</td></tr>';
+    }).join('');
+    return '<h3>Match timeline</h3><table class="stat-table">' + rows + '</table>';
   };
 
   UI.prototype.ratingsTable = function (team) {

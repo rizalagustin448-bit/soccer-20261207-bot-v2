@@ -42,6 +42,14 @@
     { id: 'street',     name: 'Street 3v3',        tag: 'Small cage pitch, fast and scrappy',        players: 3 },
   ];
 
+  // Team mentality: how high the team pushes up. Keys 1 / 2 / 3 switch it
+  // live during a match; the AI support runs and pressing follow it.
+  SCS.MENTALITIES = [
+    { id: 'defensive', name: 'Defensive', push: 60,  press: 0.45, label: 'Sit deep, protect the lead' },
+    { id: 'balanced',  name: 'Balanced',  push: 130, press: 0.65, label: 'Standard shape' },
+    { id: 'attacking', name: 'Attacking', push: 210, press: 0.9,  label: 'Everyone forward, chase the game' },
+  ];
+
   SCS.WEATHER = [
     { id: 'sunny',  name: 'Sunny',  friction: 1.0,  ballSlip: 1.0,  rain: 0,    sky: '#79c4ef' },
     { id: 'cloudy', name: 'Cloudy', friction: 0.98, ballSlip: 1.0,  rain: 0,    sky: '#9db8c6' },

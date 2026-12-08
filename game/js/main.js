@@ -37,7 +37,10 @@
       self.keys[e.code] = true;
       if (SCS.KEYS.mute.indexOf(e.code) !== -1) SCS.audio.setMuted(!SCS.audio.muted);
       if (SCS.KEYS.pause.indexOf(e.code) !== -1) self.togglePause();
-      if (SCS.KEYS.restart.indexOf(e.code) !== -1 && self.match) self.modes.startQuick();
+      if (SCS.KEYS.restart.indexOf(e.code) !== -1 && self.match) {
+        if (self.modes.drill) self.modes.resetDrill();
+        else self.modes.startQuick();
+      }
       // Edge-triggered actions.
       if (self.match && self.match.phase === 'play') {
         if (SCS.KEYS.shoot.indexOf(e.code) !== -1) self._shoot = true;
@@ -46,6 +49,13 @@
         if (SCS.KEYS.tackle.indexOf(e.code) !== -1) self._tackle = true;
       }
       if (e.code === 'Enter' && self.modes.screen === 'menu') self.modes.setScreen('select');
+      // Mentality keys 1 / 2 / 3: Defensive / Balanced / Attacking, live.
+      if (self.match && self.modes.screen === 'match' && ['Digit1', 'Digit2', 'Digit3'].indexOf(e.code) !== -1) {
+        var ment = SCS.MENTALITIES[parseInt(e.code.slice(-1), 10) - 1];
+        self.match.mentality = ment;
+        self.ui.toast('Mentality: ' + ment.name + ' — ' + ment.label);
+        SCS.audio.click();
+      }
       // Arrow-key menu navigation: cycle the six modes on the menu screen.
       if ((e.code === 'ArrowDown' || e.code === 'ArrowUp') && self.modes.screen === 'menu') {
         e.preventDefault();
@@ -146,6 +156,12 @@
       return;
     }
     this.match.update(dt, this.readUserInput());
+    // Drill scoring: count each goal once while a practice drill runs.
+    if (this.match.phase === 'goal' && !this._drillGoalCounted) {
+      this._drillGoalCounted = true;
+      if (this.modes.drill) this.modes.onDrillGoal();
+    }
+    if (this.match.phase !== 'goal') this._drillGoalCounted = false;
     this.ui.updateHud();
   };
 

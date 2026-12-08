@@ -206,6 +206,50 @@
     this.game.ui.toast('Practice Ground — no clock pressure. Shoot, pass, tackle, repeat.');
   };
 
+  // Practice drills: preset scenarios that repeat until the player leaves.
+  // Each drill tracks attempts and goals in the drill scoreboard.
+  Modes.prototype.startPracticeDrill = function (drillId) {
+    this.modeId = 'practice';
+    this.drill = { id: drillId, attempts: 0, goals: 0, best: 0 };
+    this.startMatch(this.homeDef, this.awayDef, {});
+    var m = this.game.match;
+    var pitch = SCS.CONFIG.pitch;
+    var taker = m.home.players[5];
+    if (drillId === 'shooting') {
+      // Ball at the edge of the box, 10 attempts, score as many as you can.
+      taker.x = pitch.x + pitch.w - 260; taker.y = pitch.y + pitch.h / 2;
+      m.ball.owner = taker; taker.hasBall = true;
+      m.ball.x = taker.x + 16; m.ball.y = taker.y;
+      m.setControlled(taker);
+      m.say('Shooting drill — 10 attempts from the edge of the box. Make them count!');
+    } else if (drillId === 'corner') {
+      m.awardCorner(m.home, false);
+      m.say('Corner drill — whip it to the far post and attack the ball!');
+    } else if (drillId === 'freekick') {
+      m.awardFreekick(m.home, pitch.x + pitch.w - 300, pitch.y + pitch.h / 2 - 60);
+      m.say('Free-kick drill — bend it over the wall, into the top corner!');
+    }
+    this.game.ui.setMatchInfo('Practice — ' + drillId + ' drill  •  attempts ' + this.drill.attempts + ' · goals ' + this.drill.goals);
+    this.game.ui.toast('Drill: ' + drillId + ' — press R to reset the scenario.');
+  };
+
+  Modes.prototype.resetDrill = function () {
+    if (!this.drill) return;
+    var kept = { attempts: this.drill.attempts + 1, goals: this.drill.goals, id: this.drill.id };
+    this.startPracticeDrill(kept.id);
+    this.drill.attempts = kept.attempts;
+    this.drill.goals = kept.goals;
+    this.game.ui.setMatchInfo('Practice — ' + kept.id + ' drill  •  attempts ' + kept.attempts + ' · goals ' + kept.goals);
+  };
+
+  // A goal during a drill counts toward the drill scoreboard.
+  Modes.prototype.onDrillGoal = function () {
+    if (!this.drill) return;
+    this.drill.goals++;
+    this.drill.best = Math.max(this.drill.best, this.drill.goals);
+    this.game.ui.toast('Drill goal! ' + this.drill.goals + ' scored in ' + this.drill.attempts + ' attempts.');
+  };
+
   // --- Street 3v3 --------------------------------------------------------
   Modes.prototype.startStreet = function () {
     this.modeId = 'street';
