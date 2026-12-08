@@ -1,0 +1,121 @@
+/* Super Cup Soccer v2 — presentation layer. All art is drawn on canvas;
+   this sheet only frames the stage, the HUD and the overlay screens. */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; background: #06130b; }
+body {
+  font-family: "Trebuchet MS", "Segoe UI", Verdana, sans-serif;
+  color: #f2f7f2; overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+}
+#stage { position: relative; width: 1280px; height: 720px; max-width: 100vw; max-height: 100vh; }
+#game { display: block; width: 100%; height: 100%; background: #0d7a2e; border-radius: 6px; }
+.hidden { display: none !important; }
+
+/* ---- scoreboard ---- */
+#hud { position: absolute; inset: 0; pointer-events: none; }
+#scoreboard {
+  position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 10px;
+  background: rgba(4, 18, 10, 0.88); border: 2px solid #ffd94d; border-radius: 10px;
+  padding: 6px 16px; font-weight: 800; letter-spacing: 0.5px;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.55);
+}
+.sb-team { font-size: 17px; text-transform: uppercase; }
+.sb-goals { font-size: 26px; color: #ffd94d; min-width: 22px; text-align: center; }
+.sb-dash { font-size: 20px; color: #9fd8a8; }
+.sb-clock { font-size: 17px; background: #123f22; padding: 2px 8px; border-radius: 6px; }
+.sb-half { font-size: 12px; color: #8fe3a0; border: 1px solid #8fe3a0; padding: 2px 6px; border-radius: 5px; }
+
+/* ---- commentary ticker ---- */
+#commentary {
+  position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%);
+  width: 760px; max-width: 92%; text-align: center;
+  background: rgba(4, 18, 10, 0.82); border-radius: 8px; padding: 7px 14px;
+  font-size: 15px; font-style: italic; color: #ffe9a8; min-height: 34px;
+}
+
+/* ---- sprint stamina ---- */
+#stamina-bar {
+  position: absolute; bottom: 14px; left: 16px; width: 170px; height: 16px;
+  background: rgba(4, 18, 10, 0.8); border: 1px solid #7fd08a; border-radius: 8px; overflow: hidden;
+}
+#stamina-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #37d67a, #ffd94d); transition: width 0.12s linear; }
+#stamina-label { position: absolute; inset: 0; text-align: center; font-size: 10px; line-height: 16px; font-weight: 800; letter-spacing: 2px; color: #06210d; }
+
+/* ---- mode / context line ---- */
+#match-info {
+  position: absolute; top: 12px; left: 14px; font-size: 13px; font-weight: 700;
+  background: rgba(4, 18, 10, 0.75); padding: 5px 10px; border-radius: 7px; color: #cfeeda;
+}
+
+/* ---- centre overlay screens (menu / pause / full time) ---- */
+#overlay {
+  position: absolute; inset: 0; display: none;
+  align-items: center; justify-content: center; text-align: center;
+  background: rgba(3, 12, 7, 0.55); pointer-events: auto;
+}
+#overlay.show { display: flex; }
+.panel {
+  background: linear-gradient(160deg, rgba(8, 42, 20, 0.97), rgba(4, 20, 11, 0.97));
+  border: 3px solid #ffd94d; border-radius: 16px; padding: 26px 34px;
+  max-width: 860px; max-height: 660px; overflow-y: auto;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.7);
+}
+.panel h1 { font-size: 44px; color: #ffd94d; letter-spacing: 1px; text-shadow: 0 3px 0 #7a4d00; }
+.panel h2 { font-size: 26px; color: #8fe3a0; margin: 6px 0 10px; }
+.panel h3 { font-size: 18px; color: #ffd94d; margin: 14px 0 6px; }
+.panel p { font-size: 15px; line-height: 1.5; color: #e6f5e9; margin: 6px 0; }
+.panel .sub { font-size: 14px; color: #a9d6b4; }
+.menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 14px 0; text-align: left; }
+.menu-item {
+  background: #0e3a1e; border: 2px solid #2c7a44; border-radius: 10px; padding: 10px 12px;
+  cursor: pointer; transition: transform 0.08s, border-color 0.08s;
+}
+.menu-item:hover, .menu-item.sel { border-color: #ffd94d; transform: translateY(-2px); background: #14532a; }
+.menu-item b { display: block; font-size: 17px; color: #fff; }
+.menu-item span { font-size: 12.5px; color: #b9e2c2; }
+.team-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin: 10px 0; }
+.team-chip {
+  border: 2px solid #2c7a44; border-radius: 9px; padding: 7px 12px; cursor: pointer;
+  font-weight: 800; font-size: 14px; background: #0e3a1e;
+}
+.team-chip:hover, .team-chip.sel { border-color: #ffd94d; background: #14532a; }
+.team-chip .dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+.btn {
+  display: inline-block; background: #ffd94d; color: #3a2a00; border: none; border-radius: 10px;
+  font-size: 18px; font-weight: 900; padding: 11px 26px; margin: 8px 4px 0; cursor: pointer;
+  letter-spacing: 0.5px; box-shadow: 0 4px 0 #a67c00;
+}
+.btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #a67c00; }
+.btn.ghost { background: transparent; color: #ffd94d; border: 2px solid #ffd94d; box-shadow: none; }
+.keys { font-size: 13px; color: #cfeeda; line-height: 1.7; text-align: left; display: inline-block; }
+.keys b { color: #ffd94d; background: #0e3a1e; border: 1px solid #2c7a44; border-radius: 4px; padding: 1px 7px; margin-right: 4px; }
+.stat-table { margin: 10px auto; border-collapse: collapse; font-size: 14px; }
+.stat-table td, .stat-table th { padding: 4px 14px; border-bottom: 1px solid #1e5a32; }
+.stat-table td.num { text-align: right; font-weight: 800; color: #ffd94d; }
+.bracket { font-size: 14px; line-height: 1.9; text-align: left; display: inline-block; }
+.bracket .win { color: #ffd94d; font-weight: 800; }
+
+/* ---- big centre banner (GOAL! / FULL TIME) ---- */
+#banner {
+  position: absolute; top: 38%; left: 50%; transform: translate(-50%, -50%) scale(1);
+  font-size: 84px; font-weight: 900; color: #ffd94d; letter-spacing: 3px;
+  text-shadow: 0 4px 0 #7a4d00, 0 8px 30px rgba(0, 0, 0, 0.8);
+  pointer-events: none; animation: pop 0.45s ease-out;
+}
+#banner.small { font-size: 52px; }
+@keyframes pop { 0% { transform: translate(-50%, -50%) scale(0.4); opacity: 0; } 100% { transform: translate(-50%, -50%) scale(1); opacity: 1; } }
+
+/* ---- panel scrollbar + focus states (keyboard menu navigation) ---- */
+.panel::-webkit-scrollbar { width: 10px; }
+.panel::-webkit-scrollbar-thumb { background: #2c7a44; border-radius: 5px; }
+.panel::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.06); }
+.menu-item:focus, .team-chip:focus, .btn:focus { outline: 3px solid #ffffff; outline-offset: 2px; }
+.menu-item:focus-visible, .team-chip:focus-visible { border-color: #ffffff; }
+
+/* ---- toast ---- */
+#toast {
+  position: absolute; top: 64px; left: 50%; transform: translateX(-50%);
+  background: rgba(4, 18, 10, 0.9); border: 1px solid #8fe3a0; border-radius: 8px;
+  padding: 6px 14px; font-size: 14px; font-weight: 700; color: #d9f7de; pointer-events: none;
+}

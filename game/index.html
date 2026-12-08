@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Super Cup Soccer v2 — 7v7 World Cup arcade football. Six modes, sixteen original teams, rain, floodlights, diving keepers and a roaring crowd. Plays offline in a desktop browser.">
+<title>Super Cup Soccer v2 — 7v7 World Cup Arcade Football</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <noscript><p style="padding:20px;font-size:18px">Super Cup Soccer v2 needs JavaScript to play. Please enable JavaScript and reload.</p></noscript>
+  <canvas id="game" width="1280" height="720"></canvas>
+  <div id="hud" class="hidden">
+    <div id="scoreboard">
+      <span id="sb-home" class="sb-team">HOME</span>
+      <span id="sb-home-goals" class="sb-goals">0</span>
+      <span class="sb-dash">-</span>
+      <span id="sb-away-goals" class="sb-goals">0</span>
+      <span id="sb-away" class="sb-team">AWAY</span>
+      <span id="sb-clock" class="sb-clock">00:00</span>
+      <span id="sb-half" class="sb-half">1ST</span>
+    </div>
+    <div id="commentary"></div>
+    <div id="stamina-bar"><div id="stamina-fill"></div><span id="stamina-label">SPRINT</span></div>
+    <div id="match-info"></div>
+  </div>
+  <div id="overlay"></div>
+  <div id="banner" class="hidden"></div>
+  <div id="toast" class="hidden"></div>
+</div>
+<script src="js/config.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/teams.js"></script>
+<script src="js/physics.js"></script>
+<script src="js/ai.js"></script>
+<script src="js/match.js"></script>
+<script src="js/render.js"></script>
+<script src="js/modes.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
