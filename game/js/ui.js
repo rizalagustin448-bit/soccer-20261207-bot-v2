@@ -119,7 +119,7 @@
     this.showOverlay(
       '<h1>⚽ SUPER CUP SOCCER v2</h1>' +
       '<h2>7v7 World Cup Arcade Football</h2>' +
-      '<p class="sub">Six modes. Sixteen original teams. Rain, floodlights, diving keepers, sliding tackles, ' +
+      '<p class="sub">Six modes. Twenty original teams. Rain, floodlights, diving keepers, sliding tackles, ' +
       'through balls, corners, free kicks — and a crowd that erupts when the ball crosses the line.</p>' +
       '<div class="menu-grid">' + items + '</div>' +
       '<p><button class="btn" id="btn-play">▶ &nbsp;CHOOSE TEAMS</button> ' +

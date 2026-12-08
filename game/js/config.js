@@ -95,6 +95,9 @@
     rain: ['The rain is making the ball skid — keepers beware!', 'Slick surface tonight, the ball is flying.'],
     goldenGoal: ['Golden goal — the next goal wins the whole tie!', 'Sudden death now. One mistake and it is over.'],
     comeback: ['What a comeback this would be!', 'The momentum has swung completely!'],
+    sub: ['Fresh legs on — the new man sprints straight into the action.', 'A change from the bench, and the crowd applauds.'],
+    nearMiss: ['Inches wide! The crowd gasps as one.', 'So close — the ball whistles past the post!'],
+    derby: ['A derby atmosphere tonight — every tackle matters.', 'The stands are bouncing, this one means everything.'],
   };
 
   // Loading-screen tips shown under the menu while the game boots.
@@ -107,6 +110,11 @@
     'Tip: switch control automatically by winning the ball with a teammate.',
     'Tip: corners are dangerous — aim for the far post where runners crash in.',
     'Tip: a tired team concedes late. Save your sprint for the final minutes.',
+    'Tip: press 1 for Defensive when you lead late — your team sits deeper.',
+    'Tip: press 3 for Attacking when you chase a goal — everyone pushes up.',
+    'Tip: half-time subs replace your most tired player automatically.',
+    'Tip: the far-post corner routine is your best friend against tall keepers.',
+    'Tip: practice drills reset with R — chase a perfect 10 in shooting.',
   ];
 
   // Player first/last name pools for generated squads (all original).
@@ -135,7 +143,36 @@
     { id: 'orcas',    name: 'Midnight Orcas',  short: 'ORC', home: '#101820', away: '#7fd4ff', att: 83, def: 85, spd: 83 },
     { id: 'lynx',     name: 'Silver Lynx',     short: 'LYN', home: '#8d99ae', away: '#e63946', att: 84, def: 82, spd: 87 },
     { id: 'phoenix',  name: 'Fire Phoenix',    short: 'PHX', home: '#e5383b', away: '#ffba08', att: 88, def: 81, spd: 88 },
+    { id: 'glacier',  name: 'Glacier Giants',   short: 'GLA', home: '#a8d8ea', away: '#0b3954', att: 81, def: 86, spd: 79 },
+    { id: 'vipers',   name: 'Neon Vipers',      short: 'VIP', home: '#39ff6a', away: '#111111', att: 86, def: 80, spd: 91 },
+    { id: 'sultans',  name: 'Golden Sultans',   short: 'SUL', home: '#d4af37', away: '#5c1a1a', att: 85, def: 84, spd: 83 },
+    { id: 'ravens',   name: 'Storm Ravens',     short: 'RVN', home: '#2b2d42', away: '#edf2f4', att: 83, def: 85, spd: 85 },
   ];
+
+  // Fierce rivalries: when these two meet, the commentator calls it a derby
+  // and the crowd excitement starts one notch higher.
+  SCS.RIVALRIES = [
+    { a: 'falcons',  b: 'eagles',   name: 'Battle of the Birds' },
+    { a: 'sharks',   b: 'waves',    name: 'Ocean Derby' },
+    { a: 'wolves',   b: 'foxes',    name: 'Forest Derby' },
+    { a: 'tigers',   b: 'dragons',  name: 'Clash of the Beasts' },
+    { a: 'kings',    b: 'phoenix',  name: 'Crown vs Flame' },
+    { a: 'storm',    b: 'comets',   name: 'Sky Derby' },
+    { a: 'bears',    b: 'glacier',  name: 'Ice Derby' },
+    { a: 'vipers',   b: 'ravens',   name: 'Neon Night Derby' },
+    { a: 'sultans',  b: 'kings',    name: 'Royal Derby' },
+    { a: 'hawks',    b: 'falcons',  name: 'Desert Wings Derby' },
+    { a: 'orcas',    b: 'sharks',   name: 'Deep Sea Derby' },
+    { a: 'lynx',     b: 'wolves',   name: 'Hunter Derby' },
+  ];
+
+  SCS.rivalryName = function (homeId, awayId) {
+    var found = null;
+    SCS.RIVALRIES.forEach(function (r) {
+      if ((r.a === homeId && r.b === awayId) || (r.a === awayId && r.b === homeId)) found = r.name;
+    });
+    return found;
+  };
 
   SCS.KEYS = {
     up: ['ArrowUp', 'KeyW'], down: ['ArrowDown', 'KeyS'],

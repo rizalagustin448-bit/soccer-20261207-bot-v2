@@ -27,7 +27,7 @@ Control switches automatically to the teammate who wins the ball.
 
 ## Modes (6)
 
-- **Quick Match** — one 7v7 match, any two of the 16 original teams.
+- **Quick Match** — one 7v7 match, any two of the 20 original teams.
 - **Cup Run** — win three knock-out rounds; a draw goes to golden goal, then lift the cup.
 - **Penalty Shootout** — best of 5 from the spot against a keeper who reads corners.
 - **Practice Ground** — free play with no clock pressure: shooting, corners, free kicks.
